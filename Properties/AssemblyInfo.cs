@@ -11,5 +11,5 @@ using System.Runtime.CompilerServices;
 [assembly: ComVisible(false)]
 [assembly: ThemeInfo(ResourceDictionaryLocation.None, ResourceDictionaryLocation.SourceAssembly)]
 [assembly: AssemblyVersion("0.1.0.0")]
-[assembly: AssemblyFileVersion("0.1.0.13")]
+[assembly: AssemblyFileVersion("0.1.0.14")]
 [assembly: InternalsVisibleTo("MeetingBar.Tests")]

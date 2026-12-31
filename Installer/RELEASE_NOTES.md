@@ -1,3 +1,8 @@
+# Versión 0.1.0.14 — Menos movimientos del widget
+
+- El widget de la barra de tareas solo se reposiciona si su posición o tamaño reales difieren de los previstos.
+- El widget sigue ajustándose al mover la barra de tareas, cambiar de monitor o cambiar el ancho del texto.
+
 # Versión 0.1.0.13 — Redibujado de la agenda
 
 La agenda se abre y oculta directamente desde WPF, con fondo sólido. Se elimina el desplazamiento nativo de apertura y cierre que podía dejar partes de la lista y los botones sin dibujar. Actualiza desde Configuración → General → Buscar actualizaciones.

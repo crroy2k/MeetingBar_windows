@@ -152,11 +152,12 @@ namespace MeetingBar.Windows.Services
             }
             if (_widget == null) CreateWidget();
             _widget.SetDesiredVisibility(true);
+            bool wasHidden = !_widget.IsVisible;
             if (!_widget.IsVisible) _widget.Show();
             var widgetHandle = new WindowInteropHelper(_widget).Handle;
-            if (widgetHandle != IntPtr.Zero && !NativeMethods.IsWindowVisible(widgetHandle)) NativeMethods.ShowWindow(widgetHandle, 5);
+            if (wasHidden || (widgetHandle != IntPtr.Zero && !NativeMethods.IsWindowVisible(widgetHandle)))
+                _widget.EnsureAboveTaskbar();
             _widget.ApplyPosition(_settings.Current);
-            _widget.EnsureAboveTaskbar();
         }
 
         private IntPtr WndProc(IntPtr hwnd, int message, IntPtr wParam, IntPtr lParam, ref bool handled)

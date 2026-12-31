@@ -21,6 +21,37 @@ namespace MeetingBar.Tests
             Test("diagnostics detect a genuinely killed child process at next startup", DiagnosticTests.ForcedTermination);
             Test("diagnostics preserve fatal and incomplete exits and recover corrupt markers", DiagnosticTests.FatalAndIncompleteExit);
             Test("diagnostics rotate existing archives and exclude exception secrets", DiagnosticTests.RotationAndPrivacy);
+            Test("taskbar widget moves only when its actual bounds differ", () =>
+            {
+                var parameters = new System.Windows.Interop.HwndSourceParameters("MeetingBar bounds test")
+                {
+                    WindowStyle = unchecked((int)0x80000000), // WS_POPUP, without WS_VISIBLE
+                    PositionX = 20, PositionY = 30, Width = 160, Height = 40
+                };
+                using (var window = new System.Windows.Interop.HwndSource(parameters))
+                {
+                    int repositionMessages = 0;
+                    window.AddHook((IntPtr handle, int message, IntPtr wParam, IntPtr lParam, ref bool handled) =>
+                    {
+                        if (message == 0x0046) repositionMessages++; // WM_WINDOWPOSCHANGING
+                        return IntPtr.Zero;
+                    });
+
+                    Equal(false, TaskbarWidgetWindow.ApplyBounds(window.Handle, 20, 30, 160, 40));
+                    Equal(0, repositionMessages);
+                    Equal(true, TaskbarWidgetWindow.ApplyBounds(window.Handle, 25, 35, 160, 40));
+                    Equal(true, TaskbarWidgetWindow.ApplyBounds(window.Handle, 25, 35, 200, 40));
+                    Equal(2, repositionMessages);
+
+                    var flags = MeetingBar.Windows.Interop.NativeMethods.SwpNoActivate |
+                        MeetingBar.Windows.Interop.NativeMethods.SwpNoZOrder;
+                    Equal(true, MeetingBar.Windows.Interop.NativeMethods.SetWindowPos(
+                        window.Handle, IntPtr.Zero, 55, 65, 200, 40, flags));
+                    Equal(true, TaskbarWidgetWindow.ApplyBounds(window.Handle, 25, 35, 200, 40));
+                    Equal(false, TaskbarWidgetWindow.ApplyBounds(window.Handle, 25, 35, 200, 40));
+                    Equal(4, repositionMessages);
+                }
+            });
             Test("scheduled list spans future days and excludes only the featured occurrence", () =>
             {
                 var now = new DateTime(2026, 10, 28, 10, 0, 0);

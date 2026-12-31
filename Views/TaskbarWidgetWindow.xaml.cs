@@ -95,6 +95,7 @@ namespace MeetingBar.Windows.Views
                 if (NativeMethods.GetWindowRect(taskbar, out rect) && rect.Left >= monitor.Left && rect.Left < monitor.Right && rect.Top >= monitor.Top && rect.Top < monitor.Bottom) break;
                 taskbar = NativeMethods.FindWindowEx(IntPtr.Zero, taskbar == NativeMethods.FindWindow("Shell_TrayWnd", null) ? IntPtr.Zero : taskbar, "Shell_SecondaryTrayWnd", null);
             }
+            var taskbarChanged = _taskbarHandle != taskbar;
             _taskbarHandle = taskbar;
             var dpi = VisualTreeHelper.GetDpi(this);
             var sx = dpi.DpiScaleX; var sy = dpi.DpiScaleY;
@@ -115,8 +116,18 @@ namespace MeetingBar.Windows.Views
             x = (int)Clamp(x + settings.WidgetOffsetX * sx, monitor.Left, monitor.Right - width);
             y = (int)Clamp(y + settings.WidgetOffsetY * sy, monitor.Top, Math.Max(monitor.Top, monitor.Bottom - height));
             var handle = new WindowInteropHelper(this).Handle;
-            if (handle != IntPtr.Zero) NativeMethods.SetWindowPos(handle, NativeMethods.HwndTopmost, x, y, width, height, NativeMethods.SwpNoActivate);
-            EnsureAboveTaskbar();
+            if (!ApplyBounds(handle, x, y, width, height) && taskbarChanged) EnsureAboveTaskbar();
+        }
+        internal static bool ApplyBounds(IntPtr handle, int x, int y, int width, int height)
+        {
+            if (handle == IntPtr.Zero) return false;
+            // Compare the real window bounds so a move by Windows or a DPI change can be repaired.
+            if (NativeMethods.GetWindowRect(handle, out var current) &&
+                current.Left == x && current.Top == y &&
+                current.Right - current.Left == width && current.Bottom - current.Top == height)
+                return false;
+
+            return NativeMethods.SetWindowPos(handle, NativeMethods.HwndTopmost, x, y, width, height, NativeMethods.SwpNoActivate);
         }
         public void EnsureAboveTaskbar()
         {
